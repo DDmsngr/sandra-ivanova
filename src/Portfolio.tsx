@@ -16,6 +16,18 @@ import "@fontsource/inter/cyrillic-400.css";
 import "@fontsource/cormorant-garamond/latin-400.css";
 import "@fontsource/cormorant-garamond/cyrillic-400.css";
 import "./editorial.css";
+const workCount = new Intl.PluralRules("ru");
+function workLabel(count: number) {
+  switch (workCount.select(count)) {
+    case "one":
+      return "работа";
+    case "few":
+      return "работы";
+    default:
+      return "работ";
+  }
+}
+
 function Photo({
   photo,
   priority = false,
@@ -203,7 +215,9 @@ export default function Portfolio({ content }: { content: SiteContent }) {
       <section id="chapter1" className="spread">
         <div className="folio">
           <span>02 / Фильмография</span>
-          <span>{films.length} работ</span>
+          <span>
+            {films.length} {workLabel(films.length)}
+          </span>
         </div>
         <h2>Фильмография</h2>
         <div className="posters">
@@ -211,7 +225,11 @@ export default function Portfolio({ content }: { content: SiteContent }) {
             .filter((f) => directors[f.title + "/" + f.year])
             .map((f) => (
               <article key={f.title}>
-                <div className="print">
+                <div
+                  className={
+                    f.title === "Сердце Мира" ? "print heart" : "print"
+                  }
+                >
                   <small>
                     {f.category} / {f.year}
                   </small>
