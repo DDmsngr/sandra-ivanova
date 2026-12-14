@@ -158,7 +158,7 @@ export default function Portfolio({ content }: { content: SiteContent }) {
               textLength="1010"
               lengthAdjust="spacingAndGlyphs"
             >
-              ACTRESS
+              PORTFOLIO
             </text>
           </svg>
           <div className="disc" />
@@ -167,7 +167,7 @@ export default function Portfolio({ content }: { content: SiteContent }) {
               photo={hero.photo}
               priority
               className={
-                hero.photo.src === "/photos/1-3-1600.webp" ? "silhouette" : ""
+                hero.photo.src === "/photos/model-2.webp" ? "silhouette" : ""
               }
             />
           </div>

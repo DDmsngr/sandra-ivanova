@@ -56,14 +56,14 @@ html {
 }
 .cover-art {
   position: relative;
-  height: 49vw;
+  height: 55vw;
   isolation: isolate;
   overflow: hidden;
 }
 .headline {
   position: absolute;
   width: 100%;
-  height: 24vw;
+  height: 25vw;
   top: 1.55vw;
   fill: var(--ink);
   font:
@@ -73,29 +73,41 @@ html {
 }
 .disc {
   position: absolute;
-  bottom: 3vw;
-  width: 33vw;
+  width: 39vw;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--rust);
-  left: 50%;
-  transform: translateX(-50%);
+  left: 39vw;
+  top: 22vw;
 }
 .sitter {
   position: absolute;
-  width: 27vw;
-  height: 40.5vw;
-  bottom: -1.5vw;
-  left: calc(50% - 13.5vw);
+  bottom: 0;
+  left: 40vw;
+  width: 48vw;
+  height: 44vw;
+  overflow: hidden;
   animation: print-in 1.15s both;
 }
-.silhouette {
-  mask: url("./portrait-mask.svg") center/100% 100% no-repeat;
+.sitter .silhouette {
+  position: absolute;
+  width: 240%;
+  height: auto;
+  max-width: none;
+  left: -82%;
+  top: -3%;
+  mask: url("./portrait-mask.svg") center/contain no-repeat;
+}
+.sitter img:not(.silhouette) {
+  object-fit: contain;
 }
 .byline,
 .actions {
   position: absolute;
-  bottom: 2.5vw;
+  left: 0;
+}
+.byline {
+  top: 28vw;
 }
 .micro,
 .imprint {
@@ -111,34 +123,34 @@ html {
 .journal h1 {
   font-size: 7.45vw;
   line-height: 0.81;
-  margin: 1.7vw 0;
+  margin: 1.25vw 0;
 }
-.byline p,
+.byline p {
+  font-size: clamp(12px, 1vw, 18px);
+}
 .actions {
-  font-size: clamp(13px, 1vw, 20px);
-}
-.actions {
-  right: 0;
-  width: 20vw;
-}
-.actions p {
-  font: 400 2.25vw/1 var(--serif);
-  letter-spacing: -0.04em;
-  white-space: pre-line;
-  margin-bottom: 2vw;
+  bottom: 2vw;
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  font-size: clamp(12px, 1.05vw, 19px);
 }
 .actions button,
 .actions a {
-  width: 100%;
-  padding: 1.15vw 0;
-  justify-content: space-between;
-  border-top: 1px solid;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid;
 }
 .actions button svg {
   color: var(--rust);
 }
-.actions a {
-  border-bottom: 1px solid;
+.actions p {
+  position: absolute;
+  bottom: calc(100% + 0.4vw);
+  font: 400 1.48vw/1.1 var(--serif);
+  width: 32vw;
 }
 .imprint {
   border-top: 1px solid;
@@ -162,14 +174,14 @@ html {
   .mast {
     font-size: 12px;
   }
-  .actions {
-    width: 24vw;
-  }
   .micro {
     letter-spacing: 0.05em;
   }
-  .byline {
-    bottom: 1.6vw;
+  .actions {
+    bottom: 0.6vw;
+  }
+  .actions p {
+    display: none;
   }
 }
 @media (max-width: 720px) {
@@ -189,27 +201,29 @@ html {
   }
   .cover-art {
     height: auto;
-    padding-top: 96vw;
+    padding-top: 95vw;
   }
   .headline {
     height: 30vw;
     top: 4vw;
   }
   .disc {
-    width: 69vw;
-    top: 23vw;
-    bottom: auto;
+    width: 72vw;
+    top: 29vw;
+    left: 4vw;
+    clip-path: inset(0 0 6vw);
   }
   .sitter {
-    width: 56vw;
-    height: 84vw;
-    top: 16vw;
-    left: 17vw;
+    width: 88vw;
+    height: 80vw;
+    top: 15vw;
+    left: 1vw;
     bottom: auto;
   }
   .byline,
   .actions {
     position: relative;
+    top: auto;
     bottom: auto;
     width: 100%;
   }
@@ -261,15 +275,6 @@ html {
     animation: none !important;
     transition: none !important;
   }
-}
-.sitter {
-  mask:
-    linear-gradient(black, black) top/100% 50% no-repeat,
-    radial-gradient(
-      circle 16.5vw at 50% calc(100% - 21vw),
-      black 99.8%,
-      transparent 100%
-    );
 }
 .spread {
   padding-top: 7vw;
@@ -503,15 +508,6 @@ html {
   margin-top: 5vw;
 }
 @media (max-width: 720px) {
-  .sitter {
-    mask:
-      linear-gradient(black, black) top/100% 50% no-repeat,
-      radial-gradient(
-        circle 34.5vw at 50% 41.5vw,
-        black 99.8%,
-        transparent 100%
-      );
-  }
   .spread {
     padding-top: 56px;
   }
@@ -592,26 +588,6 @@ html {
   }
 }
 
-.sitter:has(img:not(.silhouette)) {
-  mask: radial-gradient(
-    circle 16.5vw at 50% calc(100% - 21vw),
-    black 99.8%,
-    transparent 100%
-  );
-  width: 33vw;
-  left: calc(50% - 16.5vw);
-}
-@media (max-width: 720px) {
-  .sitter:has(img:not(.silhouette)) {
-    width: 69vw;
-    left: 10.5vw;
-    mask: radial-gradient(
-      circle 34.5vw at 50% 41.5vw,
-      black 99.8%,
-      transparent 100%
-    );
-  }
-}
 .journal .lightbox-controls button:hover,
 .journal dialog a:hover,
 .journal .overlay-close:hover {
