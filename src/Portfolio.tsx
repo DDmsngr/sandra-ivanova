@@ -10,7 +10,7 @@ import {
 import type { ImageData, SiteContent } from "./content-schema";
 import { assetPath } from "./paths";
 
-const navigation = ["Обо мне", "Фильмография", "Контакты"];
+import "@fontsource/anton/latin-400.css";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/cyrillic-400.css";
 import "@fontsource/cormorant-garamond/latin-400.css";
@@ -98,6 +98,10 @@ export default function Portfolio({ content }: { content: SiteContent }) {
   const [photo, setPhoto] = useState<number | null>(null),
     [playing, setPlaying] = useState(false);
   const [filter, setFilter] = useState("Все");
+  const directors: Record<string, string> = {
+    "Санькя/2026": "Андрей Богатырёв",
+    "Сердце Мира/2018": "Наталия Мещанинова",
+  };
   const fullName = hero.firstName + " " + hero.lastName;
   const youtube = `https://youtu.be/${video.youtubeId}`;
   const socials = [...contacts.links, { label: "YouTube", url: youtube }];
@@ -118,279 +122,263 @@ export default function Portfolio({ content }: { content: SiteContent }) {
     );
 
   return (
-    <main>
-      <div className="edition" id="cover">
-        <header>
-          <a className="signature" href="#cover">
-            {fullName}
+    <main className="journal">
+      <section id="cover">
+        <header className="mast">
+          <a href="#cover" className="signature">
+            {hero.latinName}
           </a>
           <nav>
-            {navigation.map((name, i) => (
-              <a key={name} href={"#chapter" + i}>
-                {name}
+            {[
+              ["chapter1", "Фильмография"],
+              ["reel", "Шоурил"],
+              ["chapter0", "Обо мне"],
+              ["gallery", "Галерея"],
+              ["chapter2", "Контакты"],
+            ].map(([id, title]) => (
+              <a key={id} href={"#" + id}>
+                {title}
               </a>
             ))}
           </nav>
-        </header>
-        <div className="spread">
-          <div className="lead-copy">
-            <p>
-              {hero.profession}　 /　 {hero.city}
-            </p>
-            <h1>
-              {hero.latinName.split(" ")[0]}
-              <br />
-              {hero.latinName.split(" ").slice(1).join(" ")}
-            </h1>
-            <button onClick={() => setPlaying(true)}>
-              <span>
-                <Play size={19} fill="currentColor" />
-              </span>
-              Смотреть шоу-рил
-            </button>
-          </div>
-          <figure>
-            <Photo photo={hero.photo} priority />
-            <figcaption>
-              {hero.latinName}　 /　 {hero.profession}
-            </figcaption>
-          </figure>
-        </div>
-        <div className="folio">
-          <a href="#chapter0">↓　Обо мне</a>
           <a href={assetPath(profile.resume)} download>
-            Резюме PDF　↗
+            Резюме PDF <Download size={15} />
+          </a>
+        </header>
+        <div className="cover-art">
+          <svg
+            className="headline"
+            aria-hidden="true"
+            viewBox="0 0 1000 220"
+            preserveAspectRatio="none"
+          >
+            <text
+              x="-5"
+              y="218"
+              textLength="1010"
+              lengthAdjust="spacingAndGlyphs"
+            >
+              ACTRESS
+            </text>
+          </svg>
+          <div className="disc" />
+          <div className="sitter">
+            <Photo
+              photo={hero.photo}
+              priority
+              className={
+                hero.photo.src === "/photos/1-3-1600.webp" ? "silhouette" : ""
+              }
+            />
+          </div>
+          <div className="byline">
+            <span className="micro">
+              <b>01</b> / {hero.profession}
+            </span>
+            <h1>
+              {hero.firstName} <br />
+              {hero.lastName}
+            </h1>
+            <p>
+              {hero.city}, {hero.country}
+            </p>
+          </div>
+          <div className="actions">
+            <p>{hero.tagline}</p>
+            <button onClick={() => setPlaying(true)}>
+              <Play size={15} fill="currentColor" />
+              Смотреть шоурил
+            </button>
+            <a href="#chapter2">
+              Связаться <ArrowUpRight size={18} />
+            </a>
+          </div>
+        </div>
+        <div className="imprint">
+          <span>{hero.latinName}</span>
+          <span>{hero.credits.join("  /  ")}</span>
+          <a href="#chapter1">К работам ↓</a>
+        </div>
+      </section>
+      <section id="chapter1" className="spread">
+        <div className="folio">
+          <span>02 / Фильмография</span>
+          <span>{films.length} работ</span>
+        </div>
+        <h2>Фильмография</h2>
+        <div className="posters">
+          {films
+            .filter((f) => directors[f.title + "/" + f.year])
+            .map((f) => (
+              <article key={f.title}>
+                <div className="print">
+                  <small>
+                    {f.category} / {f.year}
+                  </small>
+                  <h3>{f.title}</h3>
+                  <small>{fullName}</small>
+                </div>
+                <p>{f.role}</p>
+                <small>Режиссёр — {directors[f.title + "/" + f.year]}</small>
+              </article>
+            ))}
+        </div>
+        <div className="filters">
+          {["Все", ...new Set(films.map((f) => f.category))].map((item) => (
+            <button
+              key={item}
+              aria-pressed={filter === item}
+              onClick={() => setFilter(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <div key={filter}>
+          {selected.slice(0, 5).map((f, i) => (
+            <Film key={i} item={f} />
+          ))}
+          {selected.length > 5 && (
+            <details>
+              <summary>Ещё {selected.length - 5} ↓</summary>
+              {selected.slice(5).map((f, i) => (
+                <Film key={i} item={f} />
+              ))}
+            </details>
+          )}
+        </div>
+        {!!theatre.length && (
+          <details>
+            <summary>Театр / {theatre.length} ↓</summary>
+            {theatre.map((f, i) => (
+              <div className="role" key={i}>
+                <small>{String(i + 1).padStart(2, "0")}</small>
+                <strong>{f.title}</strong>
+                <span>{f.role}</span>
+              </div>
+            ))}
+          </details>
+        )}
+      </section>
+      <section id="reel" className="spread">
+        <div className="folio">
+          <span>03 / Шоурил</span>
+          <span>{video.caption}</span>
+        </div>
+        <button
+          className="screen"
+          onClick={() => setPlaying(true)}
+          aria-label="Смотреть шоурил"
+        >
+          <Photo photo={video.photo} />
+          <span>
+            {video.title}
+            <br />
+            {video.subtitle}
+          </span>
+          <i>
+            <Play fill="currentColor" />
+          </i>
+        </button>
+        <div className="links">
+          {[...video.links, { label: "YouTube", url: youtube }].map((l) => (
+            <a href={l.url} key={l.url} target="_blank" rel="noreferrer">
+              {l.label}
+              <ArrowUpRight size={17} />
+            </a>
+          ))}
+        </div>
+      </section>
+      <section id="chapter0" className="spread">
+        <div className="folio">
+          <span>04 / Обо мне</span>
+          <a href={assetPath(profile.resume)} download>
+            Резюме PDF <Download size={15} />
           </a>
         </div>
-      </div>
-      {navigation.map((name, sectionIndex) => {
-        const sectionId = "chapter" + sectionIndex;
-        const sectionBody = (
-          <section className="section-content" id={sectionId}>
-            <header className="section-header">
-              <span className="section-kicker">
-                {hero.latinName} / {String(sectionIndex + 1).padStart(2, "0")}
-              </span>
-              <h2>{name}</h2>
-            </header>
-            {sectionIndex === 0 && (
-              <>
-                <div className="bio-heading">
-                  <div>
-                    <p className="bio-intro">{about.intro}</p>
-                  </div>
-                  <p className="bio-tagline">{hero.tagline}</p>
-                </div>
-                <div className="bio-layout">
-                  <div className="bio-copy">
-                    {about.paragraphs.map((text, i) => (
-                      <p key={i}>{text}</p>
-                    ))}
-                    <a
-                      className="section-link"
-                      href={assetPath(profile.resume)}
-                      download
-                    >
-                      Скачать резюме PDF <Download size={18} />
-                    </a>
-                  </div>
-                  <div className="education">
-                    <h3>Образование</h3>
-                    {about.education.map((item, i) => (
-                      <p key={i}>
-                        {item.title}
-                        <small>{item.detail}</small>
-                      </p>
-                    ))}
-                  </div>
-                </div>
-                <div className="section-subheading">
-                  <h3>{gallery.title}</h3>
-                  <span>
-                    {String(gallery.photos.length).padStart(2, "0")} фотографий
-                  </span>
-                </div>
-                <div className="portrait-grid">
-                  {gallery.photos.map((item, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setPhoto(i)}
-                      aria-label={`Открыть фото: ${item.alt}`}
-                    >
-                      <Photo photo={item} />
-                      <span className="photo-hover">
-                        <ArrowUpRight size={22} />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <div className="casting-layout">
-                  <div>
-                    <h3>{profile.title}</h3>
-                    <p>{profile.description}</p>
-                  </div>
-                  <div>
-                    <dl className="casting-facts">
-                      {profile.facts.map(({ label, value }, i) => (
-                        <div key={i}>
-                          <dt>{label}</dt>
-                          <dd>{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                    <h4>Навыки</h4>
-                    <p>{profile.skills}</p>
-                  </div>
-                </div>
-              </>
-            )}
-            {sectionIndex === 1 && (
-              <>
-                <div className="work-intro">
-                  <button
-                    className="section-link"
-                    onClick={() => setPlaying(true)}
-                  >
-                    <Play size={18} /> Смотреть шоу-рил{" "}
-                    <ArrowUpRight size={18} />
-                  </button>
-                  <a
-                    className="section-link"
-                    href={assetPath(profile.resume)}
-                    download
-                  >
-                    Резюме PDF <Download size={18} />
-                  </a>
-                </div>
-                <div className="featured-credits">
-                  {hero.credits.map((title, i) => (
-                    <span key={i}>{title}</span>
-                  ))}
-                </div>
-                <div className="film-toolbar">
-                  <div className="film-filters" aria-label="Категории работ">
-                    {["Все", "Кино", "Сериалы", "Другие работы"].map((v) => (
-                      <button
-                        key={v}
-                        aria-pressed={filter === v}
-                        onClick={() => setFilter(v)}
-                      >
-                        {v}
-                      </button>
-                    ))}
-                  </div>
-                  <span>{selected.length} работ</span>
-                </div>
-                <div className="film-table">
-                  {selected.map((item, i) => (
-                    <article className="film-row" key={i}>
-                      <span>{item.year}</span>
-                      <div>
-                        <h3>{item.title}</h3>
-                        <small>{item.category}</small>
-                      </div>
-                      <p>
-                        {item.role}
-                        {item.detail && (
-                          <small>{item.detail.replaceAll("_", " · ")}</small>
-                        )}
-                      </p>
-                    </article>
-                  ))}
-                </div>
-                {theatre.length > 0 && (
-                  <div className="theatre">
-                    <h3>Театральные работы</h3>
-                    {theatre.map((item, i) => (
-                      <div key={i}>
-                        <h4>{item.title}</h4>
-                        <p>{item.role}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <section className="showreel-section">
-                  <h3>
-                    {video.title} {video.subtitle}
-                  </h3>
-                  <button
-                    className="showreel-cover"
-                    onClick={() => setPlaying(true)}
-                    aria-label="Смотреть шоу-рил"
-                  >
-                    <Photo photo={video.photo} />
-                    <span>
-                      <Play size={30} />
-                      <span>Шоу-рил</span>
-                    </span>
-                  </button>
-                  <p>{video.caption}</p>
-                  <div className="video-links">
-                    {[
-                      ...video.links,
-                      { label: "Смотреть на YouTube", url: youtube },
-                    ].map((link, i) => (
-                      <a
-                        className="section-link"
-                        key={i}
-                        href={link.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {link.label} <ArrowUpRight size={17} />
-                      </a>
-                    ))}
-                  </div>
-                </section>
-              </>
-            )}
-            {sectionIndex === 2 && (
-              <div className="contacts-layout">
-                <div>
-                  <h3>
-                    {contacts.title}
-                    <br />
-                    {contacts.subtitle}
-                  </h3>
-                  <p>{contacts.description}</p>
-                  <a
-                    className="contact-phone"
-                    href={`tel:${contacts.phoneHref}`}
-                  >
-                    {contacts.phone} <ArrowUpRight size={26} />
-                  </a>
-                  <p className="contact-location">
-                    {hero.city}, {hero.country}
-                  </p>
-                </div>
-                <div className="contact-socials">
-                  {socials.map((link, i) => (
-                    <a href={link.url} key={i} target="_blank" rel="noreferrer">
-                      {link.label} <ArrowUpRight size={22} />
-                    </a>
-                  ))}
-                  <a href={assetPath(profile.resume)} download>
-                    Резюме PDF <Download size={22} />
-                  </a>
-                </div>
-              </div>
-            )}
-            {sectionIndex === 2 && (
-              <footer className="section-footer">
-                <span>
-                  © {new Date().getFullYear()} {hero.latinName}
-                </span>
-                <a href="#cover">Наверх ↑</a>
-              </footer>
-            )}
-          </section>
-        );
-        return (
-          <div className={"story story-" + sectionIndex} key={name}>
-            {sectionBody}
+        <div className="bio">
+          <div>{gallery.photos[0] && <Photo photo={gallery.photos[0]} />}</div>
+          <div>
+            <h2>{about.intro}</h2>
+            {about.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            <h3>Образование</h3>
+            {about.education.map((e, i) => (
+              <p key={i}>
+                {e.title}
+                <small>{e.detail}</small>
+              </p>
+            ))}
+            <h3>Навыки</h3>
+            <p>{profile.skills}</p>
           </div>
-        );
-      })}
+        </div>
+        <div className="facts">
+          <div>
+            <h3>{profile.title}</h3>
+            <p>{profile.description}</p>
+          </div>
+          <dl>
+            {profile.facts.map((f) => (
+              <div key={f.label}>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+      <section id="gallery" className="spread">
+        <div className="folio">
+          <span>05 / Галерея</span>
+          <span>{gallery.photos.length} фото</span>
+        </div>
+        <h2>{gallery.title}</h2>
+        <div className="stills">
+          {gallery.photos.map((item, i) => (
+            <button onClick={() => setPhoto(i)} key={i}>
+              <Photo photo={item} />
+              <span>
+                {String(i + 1).padStart(2, "0")} / {item.label}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <footer className="spread" id="chapter2">
+        <div className="folio">
+          <span>06 / Контакты</span>
+          <span>
+            {hero.city}, {hero.country}
+          </span>
+        </div>
+        <h2>
+          {contacts.title} <em>{contacts.subtitle}</em>
+        </h2>
+        <p>{contacts.description}</p>
+        <a className="tel" href={"tel:" + contacts.phoneHref}>
+          {contacts.phone}
+          <ArrowUpRight />
+        </a>
+        <div className="links">
+          {socials.map((l) => (
+            <a href={l.url} key={l.url} target="_blank" rel="noreferrer">
+              {l.label}
+              <ArrowUpRight size={17} />
+            </a>
+          ))}
+          <a href={assetPath(profile.resume)} download>
+            Резюме PDF <Download size={16} />
+          </a>
+        </div>
+        <div className="imprint">
+          <span>
+            © {new Date().getFullYear()} {hero.latinName}
+          </span>
+          <a href="#cover">Наверх ↑</a>
+        </div>
+      </footer>
       {photo !== null && (
         <Modal
           label="Фотогалерея"
@@ -449,5 +437,15 @@ export default function Portfolio({ content }: { content: SiteContent }) {
         </Modal>
       )}
     </main>
+  );
+}
+
+function Film({ item }: { item: SiteContent["films"][number] }) {
+  return (
+    <div className="role">
+      <small>{item.year}</small>
+      <strong>{item.title}</strong>
+      <span>{[item.role, item.detail].filter(Boolean).join(" · ")}</span>
+    </div>
   );
 }
