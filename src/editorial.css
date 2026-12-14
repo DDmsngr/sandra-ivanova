@@ -607,3 +607,19 @@ html {
 .journal .overlay-close:hover {
   color: #efb89d;
 }
+
+.short-reel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.short-reel svg {
+  color: var(--rust);
+}
+.video-modal video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - 146px);
+  background: #000;
+}

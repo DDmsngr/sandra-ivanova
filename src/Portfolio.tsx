@@ -115,6 +115,9 @@ export default function Portfolio({ content }: { content: SiteContent }) {
     "Сердце Мира/2018": "Наталия Мещанинова",
   };
   const fullName = hero.firstName + " " + hero.lastName;
+  const shortLink = video.links.find(
+    (link) => link.url === "https://disk.yandex.ru/i/5QsRCD_S0YEKsg",
+  );
   const youtube = `https://youtu.be/${video.youtubeId}`;
   const socials = [...contacts.links, { label: "YouTube", url: youtube }];
   const selected = films.filter(
@@ -299,7 +302,14 @@ export default function Portfolio({ content }: { content: SiteContent }) {
           </i>
         </button>
         <div className="links">
-          {[...video.links, { label: "YouTube", url: youtube }].map((l) => (
+          <button className="short-reel" onClick={() => setPlaying(true)}>
+            <Play size={15} fill="currentColor" />{" "}
+            {shortLink?.label || "Шоурил за 10 секунд"}
+          </button>
+          {[
+            ...video.links.filter((link) => link !== shortLink),
+            { label: "YouTube", url: youtube },
+          ].map((l) => (
             <a href={l.url} key={l.url} target="_blank" rel="noreferrer">
               {l.label}
               <ArrowUpRight size={17} />
@@ -442,15 +452,18 @@ export default function Portfolio({ content }: { content: SiteContent }) {
           className="video-dialog"
         >
           <div className="video-modal">
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}`}
-              title={`Шоу-рил — ${fullName}`}
-              allow="encrypted-media; fullscreen; picture-in-picture"
-              allowFullScreen
+            <video
+              src={assetPath("/showreel.mp4")}
+              aria-label={`Шоурил за 10 секунд — ${fullName}`}
+              controls
+              autoPlay
+              playsInline
             />
-            <a href={youtube} target="_blank" rel="noreferrer">
-              Открыть на YouTube <ArrowUpRight size={17} />
-            </a>
+            {shortLink && (
+              <a href={shortLink.url} target="_blank" rel="noreferrer">
+                Открыть на Яндекс Диске <ArrowUpRight size={17} />
+              </a>
+            )}
           </div>
         </Modal>
       )}
